@@ -8,7 +8,7 @@
   "$Value": {
     "Guid": "329a3a09-0dbb-5c66-8d88-5ceacee660c4",
     "Name": "DozerBlade/Planierschild 10 m",
-    "Description": "10 m wide version. Levels the ground in front of your rover, about 11 m wide. Cuts up to 1.5 m above and fills up to 2.5 m below the plane. Mode 1: level surface. Mode 2: sloped like the blade. Switch it in the control panel or with a toolbar action. Needs the -loadScripts launch option. / 10 m breite Fassung. Ebnet den Boden vor deinem Rover auf etwa 11 m Breite. Trägt bis 1,5 m über der Ebene ab und füllt bis 2,5 m darunter auf. Modus 1: waagerechte Fläche. Modus 2: schräg wie das Schild. Umschalten im Control Panel oder als Aktion in der Werkzeugleiste. Braucht die Startoption -loadScripts.",
+    "Description": "10 m wide version. Levels the ground in front of your rover, about 11 m wide. Cuts up to 1.5 m above and fills up to 2.5 m below the plane. In the cockpit: select it with the Control action, right-click sets the height, hold the left mouse button to work. Mode 1: level surface. Mode 2: sloped like the blade. Switch it in the control panel or with a toolbar action. Needs the -loadScripts launch option. / 10 m breite Fassung. Ebnet den Boden vor deinem Rover auf etwa 11 m Breite. Trägt bis 1,5 m über der Ebene ab und füllt bis 2,5 m darunter auf. Im Cockpit: mit der Aktion Control auswählen, Rechtsklick legt die Höhe fest, linke Maustaste halten planiert. Modus 1: waagerechte Fläche. Modus 2: schräg wie das Schild. Umschalten im Control Panel oder als Aktion in der Werkzeugleiste. Braucht die Startoption -loadScripts.",
     "OrderingPriority": 1,
     "BlockGroups": [
       {

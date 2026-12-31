@@ -24,6 +24,17 @@ Blades for your rover that turn bumpy ground into a flat surface while you drive
 
 ![Heavy blade in four colors](bilder/Heavy_Farben.png)
 
+## How to use
+
+1. Mount the blade at the front of your rover.
+2. Put the action **Control** of the blade on the cockpit toolbar and select it, just like a drill.
+3. **Right-click** sets the height at the lower edge of the blade. It is kept until the next right-click.
+4. **Hold the left mouse button** and drive forward at up to 10 m/s.
+
+| Mode 1: level | Mode 2: sloped |
+|---|---|
+| ![Mode 1: the surface is always level](bilder/Modus_1_waagerecht.png) | ![Mode 2: the surface has the tilt of the blade](bilder/Modus_2_schraeg.png) |
+
 Tested in single player only. Changes to the terrain are permanent, so back up your world first.
 
 **Planned:** filling will need dirt or stone from the inventory, like a drill in reverse.
@@ -33,7 +44,7 @@ Tested in single player only. Changes to the terrain are permanent, so back up y
 | Folder | Content |
 |---|---|
 | `SE2Grader/` | Mod project: models, icons, block menu entries, texts |
-| `werkzeug/Scripts/` | The scripts (C#): leveling, voxel access, control panel |
+| `werkzeug/Scripts/` | The scripts (C#): leveling, controls, voxel access, control panel |
 | `werkzeug/*.ps1`, `*.bat` | Build and test scripts for Windows, made for the author's own use |
 | `Workshop/` | Title and description of the Workshop page |
 
@@ -56,8 +67,17 @@ Schilde für deinen Rover, die holprigen Boden beim Fahren in eine ebene Fläche
 - Vier Schilde: normal und Heavy, jeweils 5 m oder 10 m breit
 - Trägt bis 1,5 m über der Ebene ab und füllt bis 2,5 m darunter auf
 - Modus 1: waagerecht. Modus 2: schräg wie das Schild
-- Umschalten im Control Panel oder als Aktion im Cockpit
+- Modus umschalten im Control Panel oder als Aktion im Cockpit
 - Der Rahmen der Heavy-Schilde nimmt die Blockfarbe an
+
+**So geht es**
+
+1. Schild vorne an den Rover bauen.
+2. Aktion **Control** des Schilds auf die Cockpit-Leiste legen und auswählen, genau wie beim Bohrer.
+3. **Rechtsklick** legt die Höhe an der Unterkante des Schilds fest. Sie gilt bis zum nächsten Rechtsklick.
+4. **Linke Maustaste halten** und mit bis zu 10 m/s vorwärts fahren.
+
+Die Schemabilder zu beiden Modi stehen oben im englischen Teil, sie sind zweisprachig beschriftet.
 
 Nur im Einzelspieler getestet. Änderungen am Gelände sind dauerhaft, sichere deine Welt vorher.
 

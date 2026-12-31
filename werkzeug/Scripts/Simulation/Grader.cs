@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
+using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Tools;
 using Keen.Game2.Simulation.WorldObjects.CubeGrids;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Game.Components;
@@ -48,7 +49,8 @@ public static partial class Grader
     private const string SlopeMark = "[2]";
     private const long SwitchMs = 3000;       // zweimal aus und ein in dieser Zeit wechselt den Modus
     private const float MaxTilt = 0.5f;       // Kosinus: steiler als 60 Grad wird nicht geebnet
-    private const int StuckTries = 6;   // so oft wird nach dem Stehenbleiben noch nachgearbeitet
+    private const long SearchEveryMs = 100;
+    private const int StuckTries = 6;   // so oft wird im Stand gearbeitet
 
     private sealed class State
     {
@@ -59,8 +61,11 @@ public static partial class Grader
         public long OnAt = long.MinValue / 2;
         public string Name;
         public long LookedAt, SteppedAt;
-        public Vector3D? Anchor, Last;   // die Ebene wird beim ersten Losfahren festgelegt
-        public Vector3 Normal, Forward;
+        public DrillBlockToolComponent Tool;   // ausgewähltes "Control", das dieses Schild steuert
+        public bool Active, WasRight;
+        public long SearchedAt;
+        public Vector3D? Anchor, Last;   // Anchor: Punkt der gemerkten Ebene, mit Rechtsklick festgelegt
+        public Vector3 Normal;
         public long WorkedAt;
         public int Stuck;
     }
@@ -68,6 +73,7 @@ public static partial class Grader
     private static readonly ConcurrentDictionary<Entity, State> States = new();
     private static readonly ConcurrentDictionary<string, byte> Said = new();
     private static readonly object Gate = new();
+    private static volatile int _front;   // Vorderseite der Schilde: 1 = -Z, -1 = +Z, 0 = noch nicht erkannt
 
     [After(typeof(TransformsFinalized))]
     private class GraderTick : JobGroup
@@ -88,7 +94,9 @@ public static partial class Grader
                 state.LookedAt = now;
                 Look(entity, state);
             }
-            if (state.Block == null || now - state.SteppedAt < StepEveryMs)
+            Choose(state, now);
+            Height(entity, state);
+            if (!Held(state) || now - state.SteppedAt < StepEveryMs)
                 return;
             state.SteppedAt = now;
             Drive(entity, state);
@@ -99,19 +107,52 @@ public static partial class Grader
         }
     }
 
-    /// Aus und ein: neue Ebene. Zweimal kurz hintereinander: Modus wechseln.
+    /// Sucht das in der Leiste ausgewählte "Control" für dieses Schild.
+    private static void Choose(State state, long now)
+    {
+        if (state.Block == null) { state.Tool = null; return; }
+        if (state.Tool != null && !Hand.Alive(state.Tool)) state.Tool = null;
+        if (now - state.SearchedAt < SearchEveryMs) return;
+        state.SearchedAt = now;
+        bool had = state.Tool != null;
+        state.Tool = Hand.Find(state.Block);
+        if (state.Tool != null && !had) Once("gewählt", "Schild in der Leiste ausgewählt.");
+    }
+
+    /// Nur solange die linke Maustaste gehalten wird. Ohne festgelegte Höhe gilt die beim ersten Drücken.
+    private static bool Held(State state)
+    {
+        if (state.Tool == null || !Hand.Left(state.Tool))
+        {
+            if (state.Active) Restart(state);
+            state.Active = false;
+            return false;
+        }
+        if (!state.Active)
+        {
+            state.Active = true;
+            Restart(state);
+            state.Stuck = 0;
+            state.WorkedAt = 0;
+            Once("hält", "Linke Maustaste gehalten, das Schild arbeitet.");
+        }
+        return true;
+    }
+
+    /// Zweimal kurz hintereinander: Modus wechseln.
     private static void Switch(State state, long now)
     {
         if (state.Power == null) return;
         bool on = state.Power.Enabled;
         if (on == state.WasOn) return;
         state.WasOn = on;
-        NewPlane(state);
+        Restart(state);
         state.LookedAt = 0;   // gleich neu nachsehen
         if (!on) return;
         if (now - state.OnAt > SwitchMs) { state.OnAt = now; return; }
         state.OnAt = long.MinValue / 2;
         state.Slope = !state.Slope;
+        Forget(state);
         Say(state.Slope ? "Modus 2: Neigung des Schilds." : "Modus 1: waagerecht.");
         Rename(state.Power, state.Slope);
         state.Name = NameOf(state.Power);
@@ -148,40 +189,46 @@ public static partial class Grader
         return string.IsNullOrEmpty(raw) ? block.DisplayName.ToString() ?? "" : raw;
     }
 
-    private static void NewPlane(State state) { state.Anchor = null; state.Last = null; state.Stuck = StuckTries; }
+    /// Bewegung vergessen, die festgelegte Höhe bleibt.
+    private static void Restart(State state) { state.Last = null; state.Stuck = StuckTries; }
+
+    private static void Forget(State state) { state.Anchor = null; Restart(state); }
 
     private static void Look(Entity grid, State state)
     {
         foreach (var key in States.Keys)   // Fahrzeuge, die es nicht mehr gibt
             if (key.Scene == null) States.TryRemove(key, out _);
 
+        PanelSupport.OfferControl();
         Entity found = null;
         Blade blade = null, widest = null;
         PowerableBlockComponent power = null;
+        bool chosen = false;
         grid.TryGet<CubeGridComponent>()?.VisitAllBlocksWithComponent<CubeBlockComponent>(b =>
         {
             if (b.Entity.GetComposition()?.Guid is not { } id || !Blades.TryGetValue(id, out Blade kind)) return;
-            // Ausgeschaltet ruht das Schild. Beim Einschalten legt es eine neue Ebene fest.
+            // Ausgeschaltet ruht das Schild.
             PowerableBlockComponent own = null;
             DozerMode mode = null;
             foreach (var c in b.Entity.Components)
                 if (c is PowerableBlockComponent p) own = p;
                 else if (c is DozerMode m) mode = m;
             if (own != null && mode != null) ApplyWish(own, mode);
-            if (own != null && (widest == null || kind.HalfWidth > widest.HalfWidth || (own.Enabled && !power.Enabled && kind.HalfWidth == widest.HalfWidth)))
-            {
-                widest = kind;
-                power = own;
-            }
-            if (own is { Enabled: false }) return;
-            if (blade != null && kind.HalfWidth <= blade.HalfWidth) return;   // sind mehrere dran, zählt das breiteste
-            found = b.Entity;
-            blade = kind;
+            // Zuerst das in der Leiste ausgewählte Schild, dann eingeschaltete, dann das breiteste.
+            bool on = own is not { Enabled: false }, wasOn = power is not { Enabled: false };
+            bool picked = Hand.Find(b.Entity) != null;
+            bool better = widest == null || (picked != chosen ? picked : on != wasOn ? on : kind.HalfWidth > widest.HalfWidth);
+            if (!better) return;
+            widest = kind;
+            power = own;
+            chosen = picked;
+            found = on ? b.Entity : null;
+            blade = on ? kind : null;
         }, false);
 
-        if (found == null) NewPlane(state);
+        if (found == null) Restart(state);
         else if (state.Block == null) Say("Schild gefunden.");
-        if (blade != null && state.Blade != blade) NewPlane(state);   // anderes Schild: neue Ebene
+        if (blade != null && state.Blade != null && state.Blade != blade) Forget(state);   // anderes Schild
         if (state.Power != power)
         {
             state.Power = power;
@@ -193,36 +240,78 @@ public static partial class Grader
         {
             state.Name = name;
             bool slope = name.Contains(SlopeMark);
-            if (slope != state.Slope) { state.Slope = slope; NewPlane(state); Say(slope ? "Modus 2 (Name)." : "Modus 1 (Name)."); }
+            if (slope != state.Slope) { state.Slope = slope; Forget(state); Say(slope ? "Modus 2 (Name)." : "Modus 1 (Name)."); }
         }
+        if (state.Block != found) state.Tool = null;
         state.Block = found;
-        state.Blade = blade;
+        if (blade != null) state.Blade = blade;   // auch ausgeschaltet bleibt die Höhe gemerkt
+    }
+
+    private static Vector3D Centre(in WorldTransform blockAt) =>
+        blockAt.Position + Vector3.Transform(new Vector3(0.125f, 0.125f, 0.125f), blockAt.Orientation);
+
+    private static bool TryLevel(Entity grid, out Vector3 level)
+    {
+        Vector3 gravity = grid.Data.TryGet<GravityEffectData>(out GravityEffectData ge) ? ge.GravitySum : Vector3.Zero;
+        float g = gravity.Length();
+        level = g >= 0.5f ? gravity * (-1f / g) : Vector3.Zero;
+        return g >= 0.5f;
+    }
+
+    /// Modus 1 auf Planeten: gegen die Schwerkraft. Modus 2 oder ohne Schwerkraft: Oberseite des Schilds.
+    private static bool TryUp(Entity grid, State state, in WorldTransform blockAt, out Vector3 up)
+    {
+        up = Vector3.Transform(Vector3.UnitY, blockAt.Orientation);
+        if (!TryLevel(grid, out Vector3 level)) return true;
+        if (state.Slope) return Vector3.Dot(up, level) >= MaxTilt;
+        up = level;
+        return true;
+    }
+
+    /// Rechtsklick legt die Ebene an der Unterkante des Schilds fest. Sie gilt bis zum nächsten Rechtsklick.
+    private static void Height(Entity grid, State state)
+    {
+        if (state.Block == null) { state.WasRight = false; return; }
+        WorldTransform blockAt = state.Block.Data.GetWorldTransform();
+        bool right = state.Tool != null && Hand.Right(state.Tool), click = right && !state.WasRight;
+        state.WasRight = right;
+        if (click && TryUp(grid, state, blockAt, out Vector3 up))
+        {
+            Restart(state);
+            state.Stuck = 0;
+            state.Anchor = Centre(blockAt) + up * -state.Blade.EdgeHeight;
+            state.Normal = up;
+            Say("Höhe mit Rechtsklick festgelegt.");
+        }
+        // Modus 1: die Ebene folgt der Krümmung des Planeten, sonst stimmt die gemerkte Höhe weiter weg nicht mehr.
+        else if (!state.Slope && state.Anchor is { } anchor && TryLevel(grid, out Vector3 level))
+        {
+            Vector3D at = Centre(blockAt);
+            state.Anchor = at + state.Normal * Vector3.Dot((Vector3)(anchor - at), state.Normal);
+            state.Normal = level;
+        }
     }
 
     private static void Drive(Entity grid, State state)
     {
         if (!grid.Data.TryGet<RigidBodyData>(out RigidBodyData body)) return;
         Vector3 velocity = body.LinearVelocity;
-        Vector3 gravity = grid.Data.TryGet<GravityEffectData>(out GravityEffectData ge) ? ge.GravitySum : Vector3.Zero;
         Vector3 com = grid.Data.TryGet<RigidBodyMassProperties>(out RigidBodyMassProperties mp) ? mp.CenterOfMass : Vector3.Zero;
         WorldTransform gridAt = grid.Data.GetWorldTransform();
         WorldTransform blockAt = state.Block.Data.GetWorldTransform();
-        Vector3D centre = blockAt.Position + Vector3.Transform(new Vector3(0.125f, 0.125f, 0.125f), blockAt.Orientation);
+        Vector3D centre = Centre(blockAt);
 
-        // Modus 1 auf Planeten: gegen die Schwerkraft. Modus 2 oder ohne Schwerkraft: Oberseite des Schilds.
-        float g = gravity.Length();
         Vector3 up = state.Normal;
-        if (state.Anchor == null)
-        {
-            up = Vector3.Transform(Vector3.UnitY, blockAt.Orientation);
-            if (g >= 0.5f)
-            {
-                Vector3 level = gravity * (-1f / g);
-                if (!state.Slope) up = level;
-                else if (Vector3.Dot(up, level) < MaxTilt) return;
-            }
-        }
+        if (state.Anchor == null && !TryUp(grid, state, blockAt, out up)) return;
         Vector3D edge = centre + up * -state.Blade.EdgeHeight;
+        // Zu weit über oder unter der gemerkten Höhe: ruhen, sonst entstünde ein Tunnel oder ein Klotz.
+        float offset = state.Anchor is { } plane ? Vector3.Dot((Vector3)(plane - edge), up) : 0f;
+        if (offset < -CutHeight || offset > FillDepth)
+        {
+            Restart(state);
+            Once("weit", "Zu weit von der festgelegten Höhe entfernt, das Schild ruht.");
+            return;
+        }
 
         Vector3 flat = velocity - up * Vector3.Dot(velocity, up);
         float speed = flat.Length();
@@ -238,15 +327,19 @@ public static partial class Grader
             }
             if (state.Last is { } last && (edge - last).Length() < MinStep) return;
             forward = flat * (1f / speed);
-            state.Forward = forward;
+            float facing = Vector3.Dot(Vector3.Transform(-Vector3.UnitZ, blockAt.Orientation), forward);
+            if (Math.Abs(facing) > 0.7f) _front = facing > 0 ? 1 : -1;
             state.Stuck = 0;
         }
         else
         {
-            // Am Hügel hängen geblieben: in der letzten Fahrtrichtung noch ein paarmal nacharbeiten.
-            if (state.Anchor == null || state.Last == null || state.Stuck >= StuckTries || now - state.WorkedAt < StuckEveryMs) return;
+            // Im Stand oder am Hügel hängen geblieben: vor dem Schild arbeiten.
+            if (_front == 0 || state.Stuck >= StuckTries || now - state.WorkedAt < StuckEveryMs) return;
+            forward = Vector3.Transform(Vector3.UnitZ * -_front, blockAt.Orientation);
+            forward -= up * Vector3.Dot(forward, up);
+            if (forward.Length() < 0.5f) return;
+            forward *= 1f / forward.Length();
             state.Stuck++;
-            forward = state.Forward;
         }
         float swept = state.Last is { } before ? Math.Clamp(Vector3.Dot((Vector3)(edge - before), forward), 0f, MaxSweep) : 0f;
         float back = Back + swept;
@@ -257,7 +350,7 @@ public static partial class Grader
         {
             state.Anchor = anchor = edge;
             state.Normal = up;
-            Say("Ebene festgelegt.");
+            Say("Höhe beim ersten Drücken festgelegt.");
         }
         float reach = state.Blade.Front + Ahead;
         Vector3D onPlane = edge + up * Vector3.Dot((Vector3)(anchor - edge), up) + forward * ((reach - back) / 2);

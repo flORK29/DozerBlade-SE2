@@ -10,8 +10,6 @@ Without it you can build the blocks, but they will not level anything.
 [list]
 [*]Size: 5 m wide, 1 m high, 0.5 m deep
 [*]Levels a strip about 6 m wide
-[*]Cuts away up to 1.5 m above the plane
-[*]Fills up to 2.5 m below the plane
 [*]One mounting plate on the back
 [/list]
 
@@ -19,8 +17,6 @@ Without it you can build the blocks, but they will not level anything.
 [list]
 [*]Size: 10 m wide, 1 m high, 0.5 m deep
 [*]Levels a strip about 11 m wide
-[*]Cuts away up to 1.5 m above the plane
-[*]Fills up to 2.5 m below the plane
 [*]Three mounting plates on the back
 [/list]
 
@@ -30,8 +26,6 @@ Without it you can build the blocks, but they will not level anything.
 [*]Tall curved steel blade with debris guard and bolted cutting edge
 [*]Frame, sides and guard take the block color, blade and cutting edge stay steel
 [*]Levels a strip about 6 m wide
-[*]Cuts away up to 1.5 m above the plane
-[*]Fills up to 2.5 m below the plane
 [*]One mounting plate on the back
 [/list]
 
@@ -41,34 +35,34 @@ Without it you can build the blocks, but they will not level anything.
 [*]Tall curved steel blade with debris guard and bolted cutting edge
 [*]Frame, sides and guard take the block color, blade and cutting edge stay steel
 [*]Levels a strip about 11 m wide
-[*]Cuts away up to 1.5 m above the plane
-[*]Fills up to 2.5 m below the plane
 [*]Three mounting plates on the back
 [/list]
 
 [b]All blades[/b]
 [list]
+[*]Cut away up to 1.5 m above the plane and fill up to 2.5 m below it
 [*]Work on planets and asteroids
-[*]If several blades are on one rover, only the widest one works
+[*]If several blades are on one rover, the selected one works
 [/list]
 
 [h2]Modes[/h2]
 [list]
 [*][b]Mode 1, level (default):[/b] on planets the surface is level with gravity. Without gravity it follows the blade.
-[*][b]Mode 2, sloped:[/b] the surface takes the tilt the blade has when you start driving. Stand on a hill and it levels a ramp up or down. A sideways tilt counts too.
+[*][b]Mode 2, sloped:[/b] the surface takes the tilt the blade has when you right-click. Stand on a hill and it levels a ramp up or down. A sideways tilt counts too.
 [/list]
 Change the mode:
 [list]
 [*]In the control panel: select the blade and use the "Mode 2" switch.
 [*]In the cockpit: put "Switch mode", "Mode 1" or "Mode 2" on the toolbar (available actions of the blade).
 [/list]
-The tilt stays fixed while you drive. For a new tilt, switch the block off and on once. Slopes steeper than 60 degrees are not leveled.
+Slopes steeper than 60 degrees are not leveled.
 
 [h2]How to use[/h2]
 [olist]
 [*]Mount the blade at the front of your rover, lower edge just above the ground (build menu: Automation > DozerBlade/Planierschild).
-[*]Drive forward at 0.5 to 10 m/s. The height of the plane is set when you start driving.
-[*]For a new height, switch the block off and on again.
+[*]Put the action "Control" of the blade on the cockpit toolbar and select it, just like a drill.
+[*]Right-click: sets the height at the lower edge of the blade. It is kept until the next right-click.
+[*]Hold the left mouse button and drive forward at up to 10 m/s. Release it to stop.
 [*]For wide areas let the strips overlap by 1 to 2 m.
 [*]Hills higher than 1.5 m: work from top to bottom in several passes.
 [/olist]
@@ -101,8 +95,6 @@ Ohne sie kannst du die Blöcke bauen, sie ebnen aber nichts.
 [list]
 [*]Größe: 5 m breit, 1 m hoch, 0,5 m tief
 [*]Ebnet einen etwa 6 m breiten Streifen
-[*]Trägt bis 1,5 m über der Ebene ab
-[*]Füllt bis 2,5 m unter der Ebene auf
 [*]Eine Montageplatte auf der Rückseite
 [/list]
 
@@ -110,8 +102,6 @@ Ohne sie kannst du die Blöcke bauen, sie ebnen aber nichts.
 [list]
 [*]Größe: 10 m breit, 1 m hoch, 0,5 m tief
 [*]Ebnet einen etwa 11 m breiten Streifen
-[*]Trägt bis 1,5 m über der Ebene ab
-[*]Füllt bis 2,5 m unter der Ebene auf
 [*]Drei Montageplatten auf der Rückseite
 [/list]
 
@@ -121,8 +111,6 @@ Ohne sie kannst du die Blöcke bauen, sie ebnen aber nichts.
 [*]Hohes, gewölbtes Stahlblatt mit Schutzgitter und verschraubter Schneidkante
 [*]Rahmen, Seiten und Gitter nehmen die Blockfarbe an, Blatt und Schneidkante bleiben Stahl
 [*]Ebnet einen etwa 6 m breiten Streifen
-[*]Trägt bis 1,5 m über der Ebene ab
-[*]Füllt bis 2,5 m unter der Ebene auf
 [*]Eine Montageplatte auf der Rückseite
 [/list]
 
@@ -132,34 +120,34 @@ Ohne sie kannst du die Blöcke bauen, sie ebnen aber nichts.
 [*]Hohes, gewölbtes Stahlblatt mit Schutzgitter und verschraubter Schneidkante
 [*]Rahmen, Seiten und Gitter nehmen die Blockfarbe an, Blatt und Schneidkante bleiben Stahl
 [*]Ebnet einen etwa 11 m breiten Streifen
-[*]Trägt bis 1,5 m über der Ebene ab
-[*]Füllt bis 2,5 m unter der Ebene auf
 [*]Drei Montageplatten auf der Rückseite
 [/list]
 
 [b]Alle Schilde[/b]
 [list]
+[*]Tragen bis 1,5 m über der Ebene ab und füllen bis 2,5 m darunter auf
 [*]Funktionieren auf Planeten und Asteroiden
-[*]Sind mehrere Schilde an einem Rover, arbeitet nur das breiteste
+[*]Sind mehrere Schilde an einem Rover, arbeitet das ausgewählte
 [/list]
 
 [h2]Modi[/h2]
 [list]
 [*][b]Modus 1, waagerecht (Standard):[/b] Auf Planeten wird die Fläche waagerecht. Ohne Schwerkraft richtet sie sich nach dem Schild.
-[*][b]Modus 2, schräg:[/b] Die Fläche übernimmt die Neigung, die das Schild beim Losfahren hat. Am Hang entsteht so eine Rampe nach oben oder unten. Auch seitliche Neigung zählt.
+[*][b]Modus 2, schräg:[/b] Die Fläche übernimmt die Neigung, die das Schild beim Rechtsklick hat. Am Hang entsteht so eine Rampe nach oben oder unten. Auch seitliche Neigung zählt.
 [/list]
 Modus umschalten:
 [list]
 [*]Im Control Panel: Schild auswählen und den Schalter „Modus 2“ benutzen.
 [*]Im Cockpit: „Modus wechseln“, „Modus 1“ oder „Modus 2“ auf die Werkzeugleiste legen (verfügbare Aktionen des Schilds).
 [/list]
-Die Neigung bleibt während der Fahrt fest. Für eine neue Neigung den Block einmal aus- und einschalten. Steiler als 60 Grad wird nicht geebnet.
+Steiler als 60 Grad wird nicht geebnet.
 
 [h2]So geht es[/h2]
 [olist]
 [*]Schild vorne an den Rover bauen, Unterkante knapp über dem Boden (Baumenü: Automation > DozerBlade/Planierschild).
-[*]Mit 0,5 bis 10 m/s vorwärts fahren. Beim Losfahren wird die Höhe der Ebene festgelegt.
-[*]Neue Höhe: Block kurz aus- und wieder einschalten.
+[*]Aktion „Control“ des Schilds auf die Cockpit-Leiste legen und auswählen, genau wie beim Bohrer.
+[*]Rechtsklick: legt die Höhe an der Unterkante des Schilds fest. Sie gilt bis zum nächsten Rechtsklick.
+[*]Linke Maustaste halten und mit bis zu 10 m/s vorwärts fahren. Loslassen stoppt das Schild.
 [*]Bei großen Flächen die Streifen 1 bis 2 m überlappen lassen.
 [*]Hügel über 1,5 m: in mehreren Durchgängen von oben nach unten abtragen.
 [/olist]

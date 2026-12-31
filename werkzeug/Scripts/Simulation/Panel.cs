@@ -7,8 +7,10 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Reflection;
+using Keen.Game2.Simulation.GameSystems.Toolbars.Actions;
 using Keen.Game2.Simulation.StreamedUI.Terminal.ControlPanel.BlockDetails;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Toolbar;
+using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Tools;
 using Keen.VRage.Core.Game.Components;
 using Keen.VRage.Core.Game.Definitions;
 using Keen.VRage.DCS.Builders;
@@ -113,6 +115,7 @@ public class DozerPrefabs : SimpleDefinitionPostProcessor<PrefabDefinition>
             assign.Invoke(old, new object[] { more });
             entity.SetValue(prefab, builders);
             Grader.Say("Modus-Feld angehängt: " + prefab.Guid);
+            PanelSupport.OfferControl();
         }
         catch (Exception e) { Grader.Once("prefab", "Modus-Feld nicht angehängt: " + e.GetBaseException()); }
     }
@@ -190,6 +193,35 @@ internal static class PanelSupport
     }
 
     private static bool Has(object tracker, object model) => (bool)_has.Invoke(tracker, new[] { model, null });
+
+    private static long _offeredAt;
+
+    /// Setzt das "Control" des Bohrers an den Anfang der verfügbaren Aktionen unserer Schilde.
+    /// Gespeichert wird in der Leiste nur diese Aktion des Spiels, die Welt hängt also nicht an der Mod.
+    internal static void OfferControl()
+    {
+        long now = Environment.TickCount64;
+        if (_offeredAt != 0 && now - _offeredAt < 2000) return;
+        _offeredAt = now;
+        try
+        {
+            // Das Verzeichnis der Panel-Modelle ist im Spiel intern.
+            Type type = typeof(BlockDetailModel).Assembly.GetType("Keen.Game2.Simulation.StreamedUI.Terminal.ControlPanel.BlockDetails.BlockDetailProviderIndexer");
+            object index = type?.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            if (index == null) { Grader.Once("verzeichnis", "Aktion Control nicht möglich: Verzeichnis fehlt."); return; }
+            var models = (DictionaryReader<Type, BlockDetailViewModelInfo>)type.GetProperty("BlockDetails", Any).GetValue(index);
+            if (models.TryGetValue(typeof(DozerModeBlockDetailModel), out BlockDetailViewModelInfo info) && AddControl(info.Actions))
+                Grader.Say("Aktion Control angeboten.");
+        }
+        catch (Exception e) { Grader.Once("control", "Aktion Control nicht möglich: " + e.GetBaseException().Message); }
+    }
+
+    internal static bool AddControl(ToolbarActionInfo offered)
+    {
+        if (offered == null || (offered.Actions.Length > 0 && offered.Actions[0] is DrillBlockToolAction)) return false;
+        typeof(ToolbarActionInfo).GetProperty("Actions", Any).SetValue(offered, offered.Actions.Insert(0, new DrillBlockToolAction()));
+        return true;
+    }
 
     /// Feldliste für das Panel: die Felder der Basisklasse und unser Schalter.
     internal static AccessibleTypeInfo Describe<TModel>(string property) where TModel : BlockDetailModel
