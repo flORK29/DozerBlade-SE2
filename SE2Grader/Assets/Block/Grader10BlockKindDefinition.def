@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.826",
+    "Game2": "2.3.0.826"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "329a3a09-0dbb-5c66-8d88-5ceacee660c4",
+    "Name": "DozerBlade/Planierschild 10 m",
+    "Description": "10 m wide version. Levels the ground in front of your rover, about 11 m wide. Cuts up to 1.5 m above and fills up to 2.5 m below the plane. Mode 1: level surface. Mode 2: sloped like the blade. Switch it in the control panel or with a toolbar action. Needs the -loadScripts launch option. / 10 m breite Fassung. Ebnet den Boden vor deinem Rover auf etwa 11 m Breite. Trägt bis 1,5 m über der Ebene ab und füllt bis 2,5 m darunter auf. Modus 1: waagerechte Fläche. Modus 2: schräg wie das Schild. Umschalten im Control Panel oder als Aktion in der Werkzeugleiste. Braucht die Startoption -loadScripts.",
+    "OrderingPriority": 1,
+    "BlockGroups": [
+      {
+        "Key": "be1459b6-a14f-510b-b415-42a4e8faa00c",
+        "Value": "210fe021-3ebc-5c73-9d57-6e853298f78c"
+      }
+    ]
+  }
+}

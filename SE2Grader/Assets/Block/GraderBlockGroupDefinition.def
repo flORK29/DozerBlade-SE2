@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.826",
+    "Game2": "2.3.0.826"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "210fe021-3ebc-5c73-9d57-6e853298f78c",
+    "Name": "DozerBlade/Planierschild",
+    "Order": 0,
+    "Subcategories": [
+      {
+        "Key": "e80be606-82a9-528a-8d60-d6a55ed369e9",
+        "Value": "6b531c92-3e8f-5e7d-b889-6688f1a69fbf"
+      }
+    ],
+    "BlockKinds": []
+  }
+}

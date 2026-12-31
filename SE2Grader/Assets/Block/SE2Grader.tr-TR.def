@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.0.0.505"
+  },
+  "$Type": "VRage:Keen.VRage.Library.Localization.CultureInfoAssetDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "d20266f6-88f9-5033-bcde-39ab326a8898",
+    "CultureId": "39f302de-bd69-47e3-bf8c-488209c6d738",
+    "Resources": [
+      {
+        "Key": "330839cf-d412-513e-b4e0-5d0015da38be",
+        "Value": {
+          "ContentId": "SE2Grader",
+          "Asset": "{G}65382f76-abf9-5759-8f0c-7aa936982e43"
+        }
+      }
+    ]
+  }
+}

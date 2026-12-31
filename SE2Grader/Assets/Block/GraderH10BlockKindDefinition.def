@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.826",
+    "Game2": "2.3.0.826"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "91e83764-e215-5088-ac80-0c49e7bcec7e",
+    "Name": "DozerBlade/Planierschild Heavy 10 m",
+    "Description": "Tall 10 m blade with debris guard. The frame takes the block color. Levels the ground in front of your rover, about 11 m wide. Cuts up to 1.5 m above and fills up to 2.5 m below the plane. Mode 1: level surface. Mode 2: sloped like the blade. Switch it in the control panel or with a toolbar action. Needs the -loadScripts launch option. / Hohes 10-m-Schild mit Schutzgitter. Der Rahmen nimmt die Blockfarbe an. Ebnet den Boden vor deinem Rover auf etwa 11 m Breite. Trägt bis 1,5 m über der Ebene ab und füllt bis 2,5 m darunter auf. Modus 1: waagerechte Fläche. Modus 2: schräg wie das Schild. Umschalten im Control Panel oder als Aktion in der Werkzeugleiste. Braucht die Startoption -loadScripts.",
+    "OrderingPriority": 3,
+    "BlockGroups": [
+      {
+        "Key": "05c4b6dd-5918-521d-bb32-5a4392ba6cf9",
+        "Value": "210fe021-3ebc-5c73-9d57-6e853298f78c"
+      }
+    ]
+  }
+}

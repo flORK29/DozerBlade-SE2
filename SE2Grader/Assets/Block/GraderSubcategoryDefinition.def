@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.826",
+    "Game2": "2.3.0.826"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.SubcategoryDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "6b531c92-3e8f-5e7d-b889-6688f1a69fbf",
+    "Name": "DozerBlade/Planierschild",
+    "Tooltip": "DozerBlade/Planierschild",
+    "Order": 1,
+    "Categories": [
+      {
+        "Key": "04c26391-8e01-5030-bce7-b3e942cb0d23",
+        "Value": "300a06f0-7d80-469c-bd3e-b19152cb6b7b"
+      }
+    ]
+  }
+}
